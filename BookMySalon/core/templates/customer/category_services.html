@@ -1,0 +1,36 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container">
+  <h3 class="mb-4 text-center">
+    ✂️ {{ category }} Services
+  </h3>
+
+  {% if services %}
+    <div class="row">
+      {% for service in services %}
+        <div class="col-md-4 mb-3">
+          <div class="card shadow h-100 text-center">
+            <div class="card-body">
+              <h5>{{ service }}</h5>
+              <a href="{% url 'add_service' category service %}"
+                 class="btn btn-outline-success mt-3">
+                Add Details
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-center text-muted">No services available.</p>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'service_categories' %}" class="btn btn-secondary">
+      ⬅ Back to Categories
+    </a>
+  </div>
+</div>
+
+{% endblock %}

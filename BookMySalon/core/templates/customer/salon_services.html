@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<h3 class="mb-3 text-center">💇 {{ salon.name }} – Services</h3>
+
+<div class="row">
+  {% for service in services %}
+    <div class="col-md-4 mb-3">
+      <div class="card shadow h-100">
+        <div class="card-body text-center">
+          <h5>{{ service.name }}</h5>
+          <p class="text-muted">
+            ₹ {{ service.price }} <br>
+            ⏱ {{ service.duration }} mins <br>
+            👤 {{ service.gender }}
+          </p>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-center text-muted">No services added yet</p>
+  {% endfor %}
+</div>
+
+<div class="text-center mt-4">
+  <a href="{% url 'customer_salons' %}" class="btn btn-secondary">
+    ⬅ Back to Salons
+  </a>
+</div>
+
+{% endblock %}

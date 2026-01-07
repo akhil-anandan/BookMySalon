@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block title %}Salon Queue - BookMySalon{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people me-2"></i>Salon Queue - {{ selected_date|date:"F d, Y" }}</h2>
+        
+        <div class="d-flex">
+            <form method="GET" class="d-flex me-2">
+                <input type="date" 
+                       name="date" 
+                       value="{{ selected_date|date:'Y-m-d' }}"
+                       class="form-control"
+                       onchange="this.form.submit()">
+            </form>
+            <a href="?date={% now 'Y-m-d' %}" class="btn btn-outline-secondary">Today</a>
+        </div>
+    </div>
+    
+    <!-- Currently Serving -->
+    {% if serving_appointment %}
+    <div class="card mb-4 border-success shadow-lg">
+        <div class="card-header bg-success text-white">
+            <h4 class="mb-0"><i class="bi bi-person-check me-2"></i>Currently Serving</h4>
+        </div>
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-2 text-center">
+                    <div class="display-1 text-success fw-bold">{{ serving_appointment.token_number }}</div>
+                    <div class="badge bg-success mt-2">TOKEN</div>
+                </div>
+                <div class="col-md-6">
+                    <h5>{{ serving_appointment.customer.username }}</h5>
+                    <p class="text-muted mb-1">Started: {% if serving_appointment.service_start_time %}{{ serving_appointment.service_start_time|time }}{% else %}Just started{% endif %}</p>
+                    <div class="mt-2">
+                        {% for appt_service in serving_appointment.appointment_services.all %}
+                        <span class="badge bg-info me-1">{{ appt_service.service.name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <form method="POST" action="{% url 'complete_service' serving_appointment.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-check-circle me-2"></i>Mark Complete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Waiting Queue -->
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Waiting Queue ({{ appointments.count }} customers)</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if appointments %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th width="80">Token</th>
+                            <th>Customer</th>
+                            <th width="120">Position</th>
+                            <th width="150">Wait Time</th>
+                            <th>Services</th>
+                            <th>Status</th>
+                            <th width="200">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for appt in appointments %}
+                        <tr class="{% if appt.status == 'SERVING' %}table-success{% endif %}">
+                            <td>
+                                <div class="text-center">
+                                    <span class="badge bg-primary fs-6">#{{ appt.token_number }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong>{{ appt.customer.username }}</strong>
+                                <br>
+                                <small class="text-muted">{{ appt.customer.email }}</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-info fs-6">#{{ forloop.counter }}</span>
+                            </td>
+                            <td>{{ appt.estimated_wait_time }} min</td>
+                            <td>
+                                {% for appt_service in appt.appointment_services.all %}
+                                <span class="badge bg-secondary mb-1">{{ appt_service.service.name }}</span><br>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if appt.status == 'WAITING' %}bg-warning
+                                    {% elif appt.status == 'SERVING' %}bg-success
+                                    {% elif appt.status == 'COMPLETED' %}bg-info
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ appt.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if appt.status == 'WAITING' %}
+                                <form method="POST" action="{% url 'start_service' appt.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        <i class="bi bi-play-circle me-1"></i>Start Service
+                                    </button>
+                                </form>
+                                {% elif appt.status == 'SERVING' %}
+                                <form method="POST" action="{% url 'complete_service' appt.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-check-circle me-1"></i>Complete
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                <button class="btn btn-sm btn-outline-info" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#detailsModal{{ appt.id }}">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        
+                        <!-- Details Modal -->
+                        <div class="modal fade" id="detailsModal{{ appt.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-lg">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Appointment Details - Token #{{ appt.token_number }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <p><strong>Customer:</strong> {{ appt.customer.username }}</p>
+                                                <p><strong>Email:</strong> {{ appt.customer.email }}</p>
+                                                <p><strong>Date:</strong> {{ appt.date }}</p>
+                                                <p><strong>Token:</strong> #{{ appt.token_number }}</p>
+                                                <p><strong>Status:</strong> {{ appt.get_status_display }}</p>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <p><strong>Services:</strong></p>
+                                                <ul class="list-group">
+                                                    {% for appt_service in appt.appointment_services.all %}
+                                                    <li class="list-group-item d-flex justify-content-between">
+                                                        <span>{{ appt_service.service.name }}</span>
+                                                        <span>₹{{ appt_service.service.price }} • {{ appt_service.service.duration }} min</span>
+                                                    </li>
+                                                    {% endfor %}
+                                                </ul>
+                                                <div class="mt-3">
+                                                    <strong>Total: ₹{{ appt.get_total_price }} • {{ appt.get_total_duration }} min</strong>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-1 text-muted"></i>
+                <h4 class="text-muted">No appointments for {{ selected_date|date:"F d, Y" }}</h4>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Auto-refresh Script -->
+<script>
+    // Auto-refresh every 60 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 60000);
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container">
+  <h3 class="mb-4 text-center">🧾 Select Service Category</h3>
+
+  <div class="row">
+    {% for category in categories %}
+      <div class="col-md-4 mb-3">
+        <div class="card shadow text-center h-100">
+          <div class="card-body">
+            <h5>{{ category }}</h5>
+            <a href="{% url 'category_services' category %}"
+               class="btn btn-outline-primary mt-3">
+              Choose
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="text-center mt-4">
+    <a href="{% url 'shop_owner_dashboard' %}" class="btn btn-secondary">
+      ⬅ Back to Dashboard
+    </a>
+  </div>
+</div>
+
+{% endblock %}

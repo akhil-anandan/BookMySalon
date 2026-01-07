@@ -1,0 +1,79 @@
+{% extends "base/base.html" %}
+{% include "base/navbar.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+  <div class="card shadow mb-4">
+    <div class="card-body text-center">
+      <h3>👑 Shop Owner – Bookings</h3>
+    </div>
+  </div>
+
+  {% if not salon %}
+    <div class="alert alert-warning text-center">
+      No salon linked to this account.
+    </div>
+  {% else %}
+
+  <div class="card shadow">
+    <div class="card-body">
+
+      <h5 class="mb-3">📅 Appointments for {{ salon.name }}</h5>
+
+      {% if appointments %}
+        <table class="table table-bordered align-middle text-center">
+          <thead class="table-dark">
+            <tr>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.customer.username }}</td>
+              <td>{{ appt.date }}</td>
+              <td>{{ appt.time|time:"h:i A" }}</td>
+
+              <td>
+                {% if appt.status == "PENDING" %}
+                  <span class="badge bg-warning">Pending</span>
+                {% elif appt.status == "CONFIRMED" %}
+                  <span class="badge bg-primary">Confirmed</span>
+                {% elif appt.status == "COMPLETED" %}
+                  <span class="badge bg-success">Completed</span>
+                {% endif %}
+              </td>
+
+              <td>
+                {% if appt.status == "PENDING" %}
+                  <a href="{% url 'confirm_appointment' appt.id %}"
+                     class="btn btn-sm btn-primary">Confirm</a>
+
+                {% elif appt.status == "CONFIRMED" %}
+                  <a href="{% url 'complete_appointment' appt.id %}"
+                     class="btn btn-sm btn-success">Complete</a>
+                {% else %}
+                  —
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="text-muted text-center">No bookings yet.</p>
+      {% endif %}
+
+    </div>
+  </div>
+
+  {% endif %}
+
+</div>
+{% endblock %}

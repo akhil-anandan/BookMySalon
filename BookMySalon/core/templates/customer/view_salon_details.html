@@ -1,0 +1,59 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container">
+
+  <div class="card shadow mb-4">
+    <div class="card-body">
+      <h3>🏪 {{ salon.name }}</h3>
+      <p class="text-muted">
+        📍 {{ salon.city }} <br>
+        📞 {{ salon.phone }}
+      </p>
+    </div>
+  </div>
+
+  <h4 class="mb-3">💼 Available Services</h4>
+
+  {% if services %}
+    <div class="row">
+      {% for service in services %}
+        <div class="col-md-4 mb-3">
+          <div class="card shadow h-100">
+            <div class="card-body text-center">
+
+              <h5>{{ service.name }}</h5>
+
+              <p class="text-muted">
+                ₹ {{ service.price }} <br>
+                ⏱ {{ service.duration }} mins <br>
+                👤 {{ service.gender }}
+              </p>
+
+              <!-- NEXT STEP (CART) -->
+             <a href="{% url 'add_to_cart' service.id %}"
+             class="btn btn-success btn-sm">
+             ➕ Add to Cart
+            </a>
+
+
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted">
+      No services added yet for this salon.
+    </p>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'customer_salons' %}" class="btn btn-secondary">
+      ⬅ Back to Salons
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

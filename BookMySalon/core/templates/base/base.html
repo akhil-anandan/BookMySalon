@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookMySalon - Token Queue System{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        /* Custom styles for the queue system */
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --info-color: #0dcaf0;
+        }
+        
+        body {
+            padding-top: 0;
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        /* Queue-specific styles */
+        .queue-token-display {
+            background: linear-gradient(135deg, var(--primary-color), #4a00e0);
+            color: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 4px 20px rgba(13, 110, 253, 0.2);
+        }
+        
+        .queue-token {
+            font-size: 5rem;
+            font-weight: 800;
+            line-height: 1;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .queue-position {
+            font-size: 3rem;
+            color: var(--warning-color);
+            font-weight: 700;
+        }
+        
+        /* Status badges */
+        .badge-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .status-waiting { background-color: var(--warning-color); color: #000; }
+        .status-serving { background-color: var(--success-color); color: white; }
+        .status-completed { background-color: var(--info-color); color: white; }
+        .status-cancelled { background-color: var(--secondary-color); color: white; }
+        
+        /* Cards */
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            border-radius: 12px 12px 0 0 !important;
+            font-weight: 600;
+        }
+        
+        /* Form controls */
+        .form-control:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+        
+        /* Buttons */
+        .btn {
+            border-radius: 8px;
+            font-weight: 500;
+            padding: 10px 20px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        /* Footer */
+        .main-footer {
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            margin-top: 40px;
+            padding: 20px 0;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .queue-token {
+                font-size: 3.5rem;
+            }
+            
+            .queue-position {
+                font-size: 2rem;
+            }
+            
+            .navbar-brand {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'login' %}">
+                <i class="bi bi-scissors me-2"></i>BookMySalon
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <ul class="navbar-nav ms-auto">
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'CUSTOMER' %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/customer-dashboard/' %}active{% endif %}" 
+                                   href="{% url 'customer_dashboard' %}">
+                                    <i class="bi bi-house-door me-1"></i>Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/salons/' %}active{% endif %}" 
+                                   href="{% url 'customer_salons' %}">
+                                    <i class="bi bi-shop me-1"></i>Salons
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/cart/' %}active{% endif %}" 
+                                   href="{% url 'view_cart' %}">
+                                    <i class="bi bi-cart3 me-1"></i>Cart
+                                    {% if user.cart.items.count > 0 %}
+                                        <span class="badge bg-danger rounded-pill">{{ user.cart.items.count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if 'appointment' in request.path %}active{% endif %}" 
+                                   href="{% url 'my_appointments' %}">
+                                    <i class="bi bi-calendar-check me-1"></i>Appointments
+                                </a>
+                            </li>
+                        {% elif user.role == 'SHOP_OWNER' %}
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/shop-dashboard/' %}active{% endif %}" 
+                                   href="{% url 'shop_owner_dashboard' %}">
+                                    <i class="bi bi-speedometer2 me-1"></i>Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/shop-owner/queue/' %}active{% endif %}" 
+                                   href="{% url 'salon_queue' %}">
+                                    <i class="bi bi-people me-1"></i>Queue
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.path == '/shop-owner/bookings/' %}active{% endif %}" 
+                                   href="{% url 'salon_bookings' %}">
+                                    <i class="bi bi-calendar-week me-1"></i>Bookings
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if 'services' in request.path %}active{% endif %}" 
+                                   href="{% url 'service_categories' %}">
+                                    <i class="bi bi-list-check me-1"></i>Services
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <span class="dropdown-item-text">
+                                        <small class="text-muted">Logged in as {{ user.get_role_display }}</small>
+                                    </span>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-gear me-2"></i>Settings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'logout' %}">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/login/' or request.path == '/' %}active{% endif %}" 
+                               href="{% url 'login' %}">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == '/register/' %}active{% endif %}" 
+                               href="{% url 'register' %}">
+                                <i class="bi bi-person-plus me-1"></i>Register
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages/Alerts -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="bi 
+                            {% if message.tags == 'success' %}bi-check-circle-fill
+                            {% elif message.tags == 'error' %}bi-x-circle-fill
+                            {% elif message.tags == 'warning' %}bi-exclamation-triangle-fill
+                            {% else %}bi-info-circle-fill{% endif %}
+                            me-2"></i>
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container my-4">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="bi bi-scissors"></i> BookMySalon</h5>
+                    <p class="text-muted">Token-based salon appointment system</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">
+                        &copy; {% now "Y" %} BookMySalon. All rights reserved.
+                    </p>
+                    <small class="text-muted">Token Queue System v1.0</small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // Auto-dismiss alerts after 5 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                var alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function(alert) {
+                    var bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                });
+            }, 5000);
+            
+            // Auto-refresh for queue pages (every 30 seconds)
+            const refreshPaths = [
+                '/shop-owner/queue/',
+                '/appointment-status/',
+                '/booking-success/'
+            ];
+            
+            if (refreshPaths.some(path => window.location.pathname.includes(path))) {
+                setTimeout(function() {
+                    window.location.reload();
+                }, 30000);
+            }
+        });
+        
+        // Date input restrictions
+        function setDateLimits() {
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.min) {
+                    const today = new Date().toISOString().split('T')[0];
+                    input.min = today;
+                    
+                    const maxDate = new Date();
+                    maxDate.setDate(maxDate.getDate() + 30);
+                    const maxDateStr = maxDate.toISOString().split('T')[0];
+                    input.max = maxDateStr;
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', setDateLimits);
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

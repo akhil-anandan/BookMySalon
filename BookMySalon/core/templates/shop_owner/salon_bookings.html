@@ -1,0 +1,76 @@
+{% extends 'base/base.html' %}
+{% include 'base/navbar.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+  <h3 class="fw-bold text-center mb-4">📅 Salon Bookings</h3>
+
+  {% if not appointments %}
+    <div class="alert alert-secondary text-center">
+      No bookings yet.
+    </div>
+  {% else %}
+    <div class="table-responsive">
+      <table class="table table-bordered align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Services</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for appointment in appointments %}
+          <tr>
+
+            <td>{{ appointment.customer.username }}</td>
+            <td>{{ appointment.date }}</td>
+            <td>{{ appointment.time|time:"h:i A" }}</td>
+
+            <td class="text-start">
+              <ul class="mb-0">
+                {% for aps in appointment.services.all %}
+                  <li>{{ aps.service.name }}</li>
+                {% endfor %}
+              </ul>
+            </td>
+
+            <td>
+              {% if appointment.status == 'PENDING' %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% elif appointment.status == 'CONFIRMED' %}
+                <span class="badge bg-primary">Confirmed</span>
+              {% elif appointment.status == 'COMPLETED' %}
+                <span class="badge bg-success">Completed</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% if appointment.status == 'PENDING' %}
+                <a href="{% url 'confirm_appointment' appointment.id %}"
+                   class="btn btn-sm btn-primary">✔ Confirm</a>
+
+              {% elif appointment.status == 'CONFIRMED' %}
+                <a href="{% url 'complete_appointment' appointment.id %}"
+                   class="btn btn-sm btn-success">✔ Complete</a>
+
+              {% else %}
+                —
+              {% endif %}
+            </td>
+
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

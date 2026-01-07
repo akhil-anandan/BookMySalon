@@ -1,0 +1,30 @@
+{% extends "base/base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <h2 class="mb-3">🏪 {{ salon.name }}</h2>
+
+  <p><strong>Phone:</strong> {{ salon.phone }}</p>
+  <p><strong>City:</strong> {{ salon.city }}</p>
+  <p><strong>Address:</strong> {{ salon.street }}, {{ salon.city }}</p>
+
+  <hr>
+
+  <h4 class="mt-4">✂️ Services</h4>
+
+  {% if services %}
+    <ul class="list-group mt-3">
+      {% for service in services %}
+        <li class="list-group-item d-flex justify-content-between">
+          <span>{{ service.name }}</span>
+          <span>₹{{ service.price }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="text-muted mt-3">No services added yet.</p>
+  {% endif %}
+
+</div>
+{% endblock %}

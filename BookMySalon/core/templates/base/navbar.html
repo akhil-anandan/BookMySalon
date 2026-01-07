@@ -1,0 +1,72 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold" href="/">
+      💇 BookMySalon
+    </a>
+
+    <!-- Back Button -->
+    {% if request.META.HTTP_REFERER %}
+      <a href="{{ request.META.HTTP_REFERER }}"
+         class="btn btn-outline-light btn-sm ms-2">
+        ⬅ Back
+      </a>
+    {% endif %}
+
+    <!-- Right Side -->
+    <div class="ms-auto d-flex align-items-center">
+
+      {% if user.is_authenticated %}
+
+        <!-- Role Badge -->
+        <span class="badge bg-secondary me-3">
+          {{ user.role }}
+        </span>
+
+        <!-- Profile Dropdown -->
+        <div class="dropdown">
+          <button class="btn btn-outline-light dropdown-toggle"
+                  data-bs-toggle="dropdown">
+            👤 {{ user.username }}
+          </button>
+
+          <ul class="dropdown-menu dropdown-menu-end">
+
+            {% if user.role == 'CUSTOMER' %}
+              <li>
+                <a class="dropdown-item"
+                   href="{% url 'customer_dashboard' %}">
+                  🏠 Customer Dashboard
+                </a>
+              </li>
+            {% elif user.role == 'SHOP_OWNER' %}
+              <li>
+                <a class="dropdown-item"
+                   href="{% url 'shop_owner_dashboard' %}">
+                  🏠 Owner Dashboard
+                </a>
+              </li>
+            {% endif %}
+
+            <li><hr class="dropdown-divider"></li>
+
+            <!-- Logout -->
+            <li>
+              <a class="dropdown-item text-danger"
+                 href="{% url 'logout' %}">
+                🚪 Logout
+              </a>
+            </li>
+          </ul>
+        </div>
+
+      {% else %}
+        <a href="{% url 'login' %}" class="btn btn-outline-light">
+          Login
+        </a>
+      {% endif %}
+
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Appointment Status - Token #{{ appointment.token_number }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <!-- Appointment Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2>Appointment Status</h2>
+                    <p class="text-muted mb-0">{{ appointment.salon.name }} • {{ appointment.date }}</p>
+                </div>
+                <div class="text-end">
+                    <div class="badge bg-primary fs-5 p-3">Token #{{ appointment.token_number }}</div>
+                </div>
+            </div>
+            
+            <!-- Status Card -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3">
+                                <h5 class="text-muted">Queue Position</h5>
+                                <div class="display-4 text-primary fw-bold">{{ ahead|add:1 }}</div>
+                                <p class="text-muted">in line</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3">
+                                <h5 class="text-muted">Status</h5>
+                                <div class="display-6">
+                                    <span class="badge 
+                                        {% if appointment.status == 'WAITING' %}bg-warning
+                                        {% elif appointment.status == 'SERVING' %}bg-success
+                                        {% elif appointment.status == 'COMPLETED' %}bg-info
+                                        {% else %}bg-secondary{% endif %} p-3 fs-6">
+                                        {{ appointment.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="p-3">
+                                <h5 class="text-muted">Estimated Wait</h5>
+                                <div class="display-4 text-warning fw-bold">{{ appointment.estimated_wait_time }}</div>
+                                <p class="text-muted">minutes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Queue Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Queue Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <tbody>
+                                <tr>
+                                    <th width="40%">Currently Serving:</th>
+                                    <td>
+                                        {% if serving %}
+                                            <span class="badge bg-success">Token #{{ serving.token_number }}</span>
+                                        {% else %}
+                                            <span class="text-muted">Not started yet</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Customers Ahead:</th>
+                                    <td>{{ ahead }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Completed Today:</th>
+                                    <td>{{ completed }} / {{ total_today }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Estimated Start Time:</th>
+                                    <td>
+                                        {% if appointment.estimated_wait_time > 0 %}
+                                            Approximately {{ appointment.estimated_wait_time }} minutes from now
+                                        {% else %}
+                                            <span class="text-success">Being served now</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Queue Progress:</th>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                                 role="progressbar" 
+                                                 style="width: {% widthratio completed total_today 100 %}%"
+                                                 aria-valuenow="{{ completed }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="{{ total_today }}">
+                                                {{ completed }} of {{ total_today }}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointment Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Appointment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Salon:</strong> {{ appointment.salon.name }}</p>
+                            <p><strong>Address:</strong> {{ appointment.salon.street }}, {{ appointment.salon.city }}</p>
+                            <p><strong>Date:</strong> {{ appointment.date }}</p>
+                            <p><strong>Token Number:</strong> {{ appointment.token_number }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Services:</strong></p>
+                            <ul class="list-group list-group-flush">
+                                {% for appt_service in appointment.appointment_services.all %}
+                                <li class="list-group-item d-flex justify-content-between px-0">
+                                    <span>{{ appt_service.service.name }}</span>
+                                    <span class="text-muted">{{ appt_service.service.duration }} min</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                <a href="{% url 'my_appointments' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Appointments
+                </a>
+                {% if appointment.status == 'WAITING' %}
+                <div>
+                    <button class="btn btn-outline-danger me-2" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel Appointment
+                    </button>
+                    <a href="{% url 'customer_dashboard' %}" class="btn btn-primary">
+                        <i class="bi bi-house me-2"></i>Dashboard
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Auto-refresh Notice -->
+            {% if appointment.status == 'WAITING' %}
+            <div class="alert alert-info mt-4">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-arrow-clockwise me-3 fs-4"></i>
+                    <div>
+                        <p class="mb-0">This page auto-refreshes every 30 seconds to show real-time queue updates.</p>
+                        <small class="text-muted">Last updated: {% now "H:i:s" %}</small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Cancel Appointment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to cancel your appointment?</p>
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Cancelling will remove you from the queue. This action cannot be undone.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Keep Appointment</button>
+                <form method="POST" action="{% url 'cancel_appointment' appointment.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Cancel Appointment</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-refresh Script -->
+{% if appointment.status == 'WAITING' %}
+<script>
+    // Auto-refresh page every 30 seconds
+    setTimeout(function() {
+        location.reload();
+    }, 30000);
+    
+    // Show countdown
+    let secondsLeft = 30;
+    const countdownElement = document.createElement('div');
+    countdownElement.className = 'text-center text-muted mt-2';
+    countdownElement.innerHTML = `Refreshing in <span id="countdown">${secondsLeft}</span> seconds`;
+    document.querySelector('.alert-info').appendChild(countdownElement);
+    
+    const countdown = setInterval(function() {
+        secondsLeft--;
+        document.getElementById('countdown').textContent = secondsLeft;
+        if (secondsLeft <= 0) {
+            clearInterval(countdown);
+        }
+    }, 1000);
+</script>
+{% endif %}
+
+<style>
+    .progress-bar-animated {
+        animation: progress-bar-stripes 1s linear infinite;
+    }
+    
+    @keyframes progress-bar-stripes {
+        0% { background-position: 1rem 0; }
+        100% { background-position: 0 0; }
+    }
+</style>
+{% endblock %}

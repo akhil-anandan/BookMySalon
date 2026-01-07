@@ -1,0 +1,47 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container">
+  <h3 class="mb-4 text-center">💇 Available Salons</h3>
+
+  {% if salons %}
+    <div class="row">
+      {% for salon in salons %}
+        <div class="col-md-4 mb-4">
+          <div class="card shadow h-100">
+            <div class="card-body text-center">
+
+              <h5 class="card-title">{{ salon.name }}</h5>
+
+              <p class="text-muted">
+                📍 {{ salon.city }} <br>
+                📞 {{ salon.phone }}
+              </p>
+
+              <!-- ✅ FIXED LINK -->
+              <a href="{% url 'customer_salon_services' salon.id %}"
+                 class="btn btn-outline-primary btn-sm">
+                View Services
+              </a>
+
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-center text-muted">
+      No salons available yet.
+    </p>
+  {% endif %}
+
+  <!-- ✅ BACK NAVIGATION -->
+  <div class="text-center mt-4">
+    <a href="{% url 'customer_dashboard' %}" class="btn btn-secondary">
+      ⬅ Back to Dashboard
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container">
+
+  <h3 class="mb-4 text-center">🛒 Your Cart</h3>
+
+  {% if cart.items.all %}
+    <div class="card shadow">
+      <div class="card-body">
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Price</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in cart.items.all %}
+              <tr>
+                <td>{{ item.service.name }}</td>
+                <td>₹ {{ item.service.price }}</td>
+                <td>
+                  <a href="{% url 'remove_from_cart' item.id %}"
+                     class="btn btn-danger btn-sm">
+                    ❌ Remove
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <hr>
+
+        <h5 class="text-end">
+          Total: ₹ {{ cart.total_price }}
+        </h5>
+
+        <div class="text-end mt-3">
+          <a href="{% url 'book_appointment' %}" class="btn btn-primary">
+            📅 Book Appointment
+          </a>
+        </div>
+
+      </div>
+    </div>
+  {% else %}
+    <p class="text-center text-muted">Your cart is empty.</p>
+  {% endif %}
+
+  <div class="text-center mt-4">
+    <a href="{% url 'customer_dashboard' %}" class="btn btn-secondary">
+      ⬅ Back
+    </a>
+  </div>
+
+</div>
+
+{% endblock %}

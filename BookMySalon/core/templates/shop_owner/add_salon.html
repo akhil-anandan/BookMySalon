@@ -1,0 +1,51 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+  <div class="card shadow">
+    <div class="card-body">
+      <h4>Add Salon</h4>
+
+      <form method="POST" enctype="multipart/form-data">
+  {% csrf_token %}
+
+  <h5>Basic Info</h5>
+  <input class="form-control mb-2" name="name" placeholder="Salon Name" required>
+  <input class="form-control mb-2" name="phone" placeholder="Phone Number" required>
+  <input class="form-control mb-2" name="email" placeholder="Salon Email" type="email" required>
+
+  <hr>
+
+  <h5>Address</h5>
+  <input class="form-control mb-2" name="shop_no" placeholder="Shop / Building No" required>
+  <input class="form-control mb-2" name="street" placeholder="Street / Area" required>
+  <input class="form-control mb-2" name="landmark" placeholder="Landmark (Optional)">
+  <input class="form-control mb-2" name="city" placeholder="City" required>
+  <input class="form-control mb-2" name="district" placeholder="District" required>
+  <input class="form-control mb-2" name="state" placeholder="State" required>
+  <input class="form-control mb-2" name="pincode" placeholder="Pincode" required>
+
+  <hr>
+
+  <h5>Legal Details</h5>
+  <input class="form-control mb-2" name="shop_license_number" placeholder="Shop License Number" required>
+  <input class="form-control mb-2" type="file" name="shop_license_document">
+
+  <input class="form-control mb-2" name="gst_number" placeholder="GST Number (Optional)">
+  <input class="form-control mb-2" name="pan_number" placeholder="PAN Number (Optional)">
+
+  <hr>
+
+  <h5>Online Presence</h5>
+  <input class="form-control mb-2" name="map_link" placeholder="Google Map Link">
+  <input class="form-control mb-3" name="website" placeholder="Website URL">
+
+  <button class="btn btn-primary w-100">Save Salon</button>
+</form>
+
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}

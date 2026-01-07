@@ -1,0 +1,40 @@
+{% extends "base/base.html" %}
+{% block content %}
+
+<div class="card shadow">
+  <div class="card-body text-center">
+    <h3>💇 Customer Dashboard</h3>
+    <p class="text-muted">Book services & manage appointments</p>
+
+    <!-- Browse Salons -->
+    <a href="{% url 'customer_salons' %}" class="btn btn-success mt-3">
+      🏪 Browse Salons
+    </a>
+  </div>
+</div>
+
+<!-- AI Haircut Recommendation Section -->
+<div class="card shadow mt-4 border-primary">
+  <div class="card-body text-center">
+    <h4>🤖 AI Haircut Recommendation</h4>
+    <p class="text-muted">
+      Upload your photo and get hairstyle suggestions that match your face shape.
+    </p>
+
+    <a href="{% url 'ai_upload' %}" class="btn btn-primary">
+      📸 Try AI Haircut
+    </a>
+  </div>
+</div>
+
+<!-- Upcoming Features -->
+<div class="alert alert-info mt-4">
+  <strong>Upcoming features:</strong>
+  <ul class="mb-0">
+    <li>Browse nearby salons</li>
+    <li>Online appointment booking</li>
+    <li>Service packages & offers</li>
+  </ul>
+</div>
+
+{% endblock %}

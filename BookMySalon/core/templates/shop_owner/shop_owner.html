@@ -1,0 +1,74 @@
+{% extends 'base/base.html' %}
+{% include 'base/navbar.html' %}
+{% block content %}
+
+<div class="container mt-4">
+
+  <!-- HEADER -->
+  <div class="card shadow mb-4">
+    <div class="card-body text-center">
+      <h3 class="fw-bold">👑 Shop Owner Dashboard</h3>
+      <p class="text-muted mb-0">Manage your salon & bookings</p>
+    </div>
+  </div>
+
+  {% if not salon %}
+    <div class="alert alert-warning text-center">
+      <p class="mb-2">You haven't added your salon yet.</p>
+      <a href="{% url 'add_salon' %}" class="btn btn-primary">
+        ➕ Add Salon
+      </a>
+    </div>
+  {% else %}
+
+  <!-- SALON INFO -->
+  <div class="card shadow mb-4">
+    <div class="card-body">
+
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h4 class="fw-bold mb-1">{{ salon.name }}</h4>
+          <p class="mb-0 text-muted">
+            📍 {{ salon.city }} {% if salon.pincode %}- {{ salon.pincode }}{% endif %}
+          </p>
+          <p class="mb-0">📞 {{ salon.phone }}</p>
+        </div>
+
+        <div class="mt-2">
+          {% if salon.is_verified %}
+            <span class="badge bg-success px-3 py-2">✔ Verified</span>
+          {% else %}
+            <span class="badge bg-warning text-dark px-3 py-2">
+              ⏳ Pending Verification
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <hr>
+
+      <!-- ACTION BUTTONS -->
+      <div class="d-flex flex-wrap gap-2">
+
+        <a href="{% url 'view_salon_details' %}" class="btn btn-outline-info">
+          👁 View Salon Details
+        </a>
+
+        <a href="{% url 'service_categories' %}" class="btn btn-outline-success">
+          ➕ Add Services
+        </a>
+
+        <!-- ✅ NEW: BOOKINGS BUTTON -->
+        <a href="{% url 'salon_bookings' %}" class="btn btn-primary">
+          📅 Manage Bookings
+        </a>
+
+      </div>
+
+    </div>
+  </div>
+
+  {% endif %}
+</div>
+
+{% endblock %}
